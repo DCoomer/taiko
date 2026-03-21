@@ -26,14 +26,27 @@ const defaultConfig = {
   inlineAlignment: "nearest",
   useHostName: false,
   secure: false,
+  aiFallback: false, // Enable AI fallback for selector healing
+  aiProvider: "openai", // AI provider: 'openai', 'anthropic', 'ollama', or 'custom'
+  aiApiKey: process.env.TAIKO_AI_API_KEY || "", // API key for the provider
+  aiModel: "gpt-4", // Model name (e.g., 'gpt-4', 'claude-3', 'llama2')
+  aiBaseUrl: "", // Base URL for local models (e.g., Ollama)
+  aiCustomFunction: null, // Custom async function for AI calls: (description, domSnapshot) => [selectors]
 };
 const setConfig = (options) => {
   for (const key in options) {
     if (Object.hasOwn(defaultConfig, key)) {
-      if (typeof defaultConfig[key] !== typeof options[key]) {
+      if (key === 'aiCustomFunction') {
+        // Allow null or function for aiCustomFunction
+        if (options[key] !== null && typeof options[key] !== 'function') {
+          throw new Error(
+            `Invalid value for ${key}. Expected null or function, received ${typeof options[key]}`,
+          );
+        }
+      } else if (typeof defaultConfig[key] !== typeof options[key]) {
         throw new Error(
           `Invalid value for ${key}. Expected ${typeof defaultConfig[
-            key
+          key
           ]} received ${typeof options[key]}`,
         );
       }
@@ -43,6 +56,23 @@ const setConfig = (options) => {
         `Invalid config ${key}. Allowed configs are ${Object.keys(defaultConfig).join(", ")}`,
       );
     }
+  }
+
+  // Additional validations for AI options
+  if (options.aiProvider && options.aiProvider.toLowerCase() === 'custom') {
+    if (!options.aiCustomFunction || typeof options.aiCustomFunction !== 'function') {
+      throw new Error(
+        'When aiProvider is set to "custom", aiCustomFunction must be provided and must be a function.',
+      );
+    }
+  }
+  if (options.aiCustomFunction && typeof options.aiCustomFunction !== 'function') {
+    throw new Error('aiCustomFunction must be a function.');
+  }
+  if (options.aiProvider && !['openai', 'anthropic', 'ollama', 'custom'].includes(options.aiProvider.toLowerCase())) {
+    throw new Error(
+      `Invalid aiProvider "${options.aiProvider}". Allowed values are: openai, anthropic, ollama, custom.`,
+    );
   }
 };
 

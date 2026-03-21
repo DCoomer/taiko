@@ -2569,6 +2569,12 @@ getPlugins().forEach((pluginName) => {
  * @param {string} string "ignoreSSLErrors" Option to ignore SSL errors encountered by the browser (defaults to true).
  * @param {string} string "headful" Option to open browser in headless/headful mode.
  * @param {string} string "highlightOnAction" Option to highlight an element on action.
+ * @param {string} string "aiFallback" Enable AI fallback for selector healing.
+ * @param {string} string "aiProvider" AI provider ('openai', 'anthropic', 'ollama', 'custom').
+ * @param {string} string "aiApiKey" API key for the AI provider.
+ * @param {string} string "aiModel" Model name for the AI provider.
+ * @param {string} string "aiBaseUrl" Base URL for local AI models.
+ * @param {string} string "aiCustomFunction" Custom AI function for selector generation.
  */
 module.exports.getConfig = getConfig;
 
@@ -2597,6 +2603,12 @@ module.exports.getConfig = getConfig;
  * @param {boolean} [options.ignoreSSLErrors = true ] Option to ignore SSL errors encountered by the browser.
  * @param {boolean} [options.headful = false ] Option to open browser in headless/headful mode.
  * @param {boolean} [options.highlightOnAction = false ] Option to highlight an element on action.
+ * @param {boolean} [options.aiFallback = false] Enable AI fallback for selector healing.
+ * @param {string} [options.aiProvider = 'openai'] AI provider ('openai', 'anthropic', 'ollama', 'custom').
+ * @param {string} [options.aiApiKey = ''] API key for the AI provider.
+ * @param {string} [options.aiModel = 'gpt-4'] Model name for the AI provider.
+ * @param {string} [options.aiBaseUrl = ''] Base URL for local AI models.
+ * @param {function} [options.aiCustomFunction = null] Custom AI function for selector generation.
  */
 module.exports.setConfig = setConfig;
 
@@ -2797,6 +2809,7 @@ module.exports.metadata = {
     "setConfig",
     "getConfig",
     "waitFor",
+    "aiSelector",
     "repl",
   ],
 };
@@ -2824,4 +2837,23 @@ module.exports.clearIntercept = (requestUrl) => {
     fetchHandler.resetInterceptors();
     descEvent.emit("success", "Intercepts reset for all url");
   }
+};
+
+/**
+ * Generates Taiko selectors using AI from a natural language description.
+ * @example
+ * const selector = await aiSelector("the login button");
+ * await click(selector);
+ * @param {string} description - Natural language description of the element.
+ * @returns {Promise<selector>} - A Taiko selector object.
+ */
+module.exports.aiSelector = async (description) => {
+  validate();
+  const { healSelector } = require("./aiSelector");
+  const domSnapshot = await runtimeHandler.runtimeEvaluate("document.body.outerHTML").result.value;
+  const alternatives = await healSelector({ description }, domSnapshot);
+  if (alternatives.length) {
+    return eval(alternatives[0]); // Return first alternative
+  }
+  throw new Error("AI could not generate a selector");
 };

@@ -46,7 +46,7 @@ export interface BasicNavigationOptions extends VeryBasicNavigationOptions {
 
 export interface NavigationOptions
   extends BasicNavigationOptions,
-    EventOptions {
+  EventOptions {
   headers?: object;
   waitForStart?: number;
 }
@@ -82,12 +82,18 @@ export interface GlobalConfigurationOptions {
   firefox?: boolean;
   highlightOnAction?: boolean;
   local?: boolean;
+  aiFallback?: boolean;
+  aiProvider?: string;
+  aiApiKey?: string;
+  aiModel?: string;
+  aiBaseUrl?: string;
+  aiCustomFunction?: (description: string, domSnapshot: string) => Promise<string[]>;
 }
 
 export interface TapOptions
   extends BasicNavigationOptions,
-    EventOptions,
-    ForceOption {}
+  EventOptions,
+  ForceOption { }
 
 export interface KeyOptions extends NavigationOptions {
   text?: string;
@@ -189,7 +195,7 @@ export interface ForceOption {
 
 export interface ForcedNavigationOptions
   extends NavigationOptions,
-    ForceOption {}
+  ForceOption { }
 
 /**
  * Elements, Selectors and Searches
@@ -239,20 +245,20 @@ export interface ValueWrapper extends ElementWrapper {
   value(): Promise<string>;
 }
 
-export interface ButtonWrapper extends ElementWrapper {}
-export interface DollarWrapper extends ElementWrapper {}
-export interface ImageWrapper extends ElementWrapper {}
-export interface LinkWrapper extends ElementWrapper {}
-export interface ListItemWrapper extends ElementWrapper {}
-export interface TableCellWrapper extends ElementWrapper {}
-export interface TextWrapper extends ElementWrapper {}
+export interface ButtonWrapper extends ElementWrapper { }
+export interface DollarWrapper extends ElementWrapper { }
+export interface ImageWrapper extends ElementWrapper { }
+export interface LinkWrapper extends ElementWrapper { }
+export interface ListItemWrapper extends ElementWrapper { }
+export interface TableCellWrapper extends ElementWrapper { }
+export interface TextWrapper extends ElementWrapper { }
 
 export interface ColorWrapper extends ValueWrapper {
   select(value?: string | number): Promise<void>;
 }
 
-export interface FileFieldWrapper extends ValueWrapper {}
-export interface TextBoxWrapper extends ValueWrapper {}
+export interface FileFieldWrapper extends ValueWrapper { }
+export interface TextBoxWrapper extends ValueWrapper { }
 
 export interface DropDownWrapper extends ValueWrapper {
   select(
@@ -356,10 +362,10 @@ export type interceptRequestHandler = (
 
 export interface ViewPortScreenOrientation {
   type:
-    | "portraitPrimary"
-    | "portraitSecondary"
-    | "landscapePrimary"
-    | "landscapeSecondary";
+  | "portraitPrimary"
+  | "portraitSecondary"
+  | "landscapePrimary"
+  | "landscapeSecondary";
   angle: number;
 }
 export interface ViewPort {
@@ -425,11 +431,11 @@ export function emulateNetwork(
     | "WiFi"
     | "Offline"
     | {
-        offline?: boolean;
-        downloadThroughput?: number;
-        uploadThroughput?: number;
-        latency?: number;
-      },
+      offline?: boolean;
+      downloadThroughput?: number;
+      uploadThroughput?: number;
+      latency?: number;
+    },
 ): Promise<void>;
 // https://docs.taiko.dev/api/emulatedevice
 export function emulateDevice(deviceModel: string): Promise<void>;
@@ -786,6 +792,8 @@ export function getConfig(): GlobalConfigurationOptions;
 export function getConfig<T extends keyof GlobalConfigurationOptions>(
   option: T,
 ): Required<GlobalConfigurationOptions>[T];
+// https://docs.taiko.dev/api/ais elector
+export function aiSelector(description: string): Promise<Selector>;
 // https://docs.taiko.dev/api/currenturl
 export function currentURL(): Promise<string>;
 // https://docs.taiko.dev/api/waitfor

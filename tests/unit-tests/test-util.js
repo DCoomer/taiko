@@ -59,5 +59,11 @@ module.exports.resetConfig = () => {
     ignoreSSLErrors: true,
     headful: false,
     highlightOnAction: true,
+    aiFallback: false,
+    aiProvider: "openai",
+    aiApiKey: "",
+    aiModel: "gpt-4",
+    aiBaseUrl: "",
+    aiCustomFunction: null,
   });
 };

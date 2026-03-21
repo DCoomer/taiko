@@ -5,6 +5,7 @@ const {
   isSelector,
   isElement,
   isRegex,
+  descEvent,
 } = require("./helper");
 const {
   determineRetryInterval,
@@ -293,6 +294,23 @@ const findElements = async (selector, tag) => {
     return null;
   })();
   if (!elements || !elements.length) {
+    const { getConfig } = require("./config");
+    const { healSelector } = require("./aiSelector");
+    if (getConfig("aiFallback")) {
+      const domSnapshot = await runtimeHandler.runtimeEvaluate("document.body.outerHTML").result.value;
+      const alternatives = await healSelector(selector, domSnapshot);
+      for (const alt of alternatives) {
+        try {
+          // Parse and try the alternative selector
+          const altSelector = eval(alt); // Caution: Sanitize in production
+          const altElements = await findElements(altSelector, tag);
+          if (altElements.length) {
+            descEvent.emit("success", `AI healed selector: used ${alt} instead of original`);
+            return altElements;
+          }
+        } catch {}
+      }
+    }
     const error = isString(selector)
       ? `Element with text ${selector} not found`
       : `${selector.description} not found`;

@@ -6,7 +6,7 @@ describe("Config tests", () => {
   let originalConfig;
   beforeEach(() => {
     config = rewire("taiko/lib/config");
-    Object.assign({}, config.defaultConfig);
+    originalConfig = Object.assign({}, config.defaultConfig);
   });
   afterEach(() => {
     config = rewire("taiko/lib/config");
